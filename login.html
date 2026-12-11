@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login</title>
+</head>
+
+<body>
+
+<h2>Tourist Safety Login</h2>
+
+<input type="email" id="email" placeholder="Enter Email"><br><br>
+
+<input type="password" id="password" placeholder="Enter Password"><br><br>
+
+<button onclick="login()">Login</button>
+
+<p id="msg" style="color:red;"></p>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword }
+from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+
+import {
+    getFirestore,
+    doc,
+    getDoc
+}
+from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyDKWHxCxNXjVS5wMk82zzBglOzKkDrNLIM",
+  authDomain: "tourist-safety-system-6b092.firebaseapp.com",
+  projectId: "tourist-safety-system-6b092",
+  storageBucket: "tourist-safety-system-6b092.firebasestorage.app",
+  messagingSenderId: "198026287188",
+  appId: "1:198026287188:web:f7279ae7f8f8ccc92e75c1"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+window.login = async function(){
+
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+    if(email.trim() === "" || password.trim() === ""){
+    document.getElementById("msg").innerText =
+    "⚠ Please enter Email and Password";
+    return;
+}
+    try{
+
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+
+        const user = userCredential.user;
+
+        const docRef = doc(db, "users", user.uid);
+        const docSnap = await getDoc(docRef);
+
+        if(docSnap.exists()){
+
+            const role = docSnap.data().role;
+
+            if(role === "admin"){
+                window.location.href = "admin.html";
+            }
+            else if(role === "police"){
+                window.location.href = "police.html";
+            }
+            else{
+                window.location.href = "index.html";
+            }
+
+        }else{
+            document.getElementById("msg").innerHTML = "User data not found";
+        }
+        
+}catch(error){
+
+    console.log(error);
+    alert(error.code);
+    alert(error.message);
+
+    document.getElementById("msg").innerText =
+    error.message;
+
+}
+}
+</script>
+
+</body>
+</html>

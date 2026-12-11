@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Police Dashboard</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>body{font-family:Arial,sans-serif;padding:20px}#policeMap{height:430px;width:100%;border-radius:10px;margin:16px 0}.tourist-card,.emergency-card{border:1px solid #ddd;border-radius:8px;padding:12px;margin:10px 0}</style>
+</head>
+<body>
+
+<h1>Police Dashboard</h1>
+
+<h2>Tourist Live GPS Map</h2><div id="policeMap"></div><p id="gpsStatus">Waiting for live tourist locations...</p><h2>Emergency Alerts</h2><div id="data"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyDKWHxCxNXjVS5wMk82zzBglOzKkDrNLIM",
+  authDomain: "tourist-safety-system-6b092.firebaseapp.com",
+  projectId: "tourist-safety-system-6b092",
+  storageBucket: "tourist-safety-system-6b092.firebasestorage.app",
+  messagingSenderId: "198026287188",
+  appId: "1:198026287188:web:f7279ae7f8f8ccc92e75c1"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const map = L.map("policeMap").setView([11.6643,78.1460],7);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: "&copy; OpenStreetMap contributors",
+  maxZoom: 19
+}).addTo(map);
+const markers = new Map();
+onSnapshot(collection(db,"tourist"), snapshot => {
+  const bounds = [];
+  snapshot.forEach(item => {
+    const t=item.data(), lat=Number(t.latitude), lon=Number(t.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    bounds.push([lat,lon]);
+    const popup=`${t.name || t.email || "Tourist"}<br>Latitude: ${lat.toFixed(5)}<br>Longitude: ${lon.toFixed(5)}`;
+    if(markers.has(item.id)) markers.get(item.id).setLatLng([lat,lon]).setPopupContent(popup);
+    else markers.set(item.id,L.marker([lat,lon]).addTo(map).bindPopup(popup));
+  });
+  document.getElementById("gpsStatus").textContent = bounds.length
+    ? `Monitoring ${bounds.length} tourist GPS location(s) in real time.`
+    : "No tourist GPS data yet. Tourist must sign in and allow location.";
+  if(bounds.length) map.fitBounds(bounds,{padding:[25,25],maxZoom:15});
+  for(const id of [...markers.keys()]) if(!snapshot.docs.some(d=>d.id===id)){map.removeLayer(markers.get(id));markers.delete(id);}
+}, error => { console.error(error); document.getElementById("gpsStatus").textContent="Firestore error: "+error.message; });
+
+onSnapshot(collection(db,"emergency"), snapshot => {
+  const container=document.getElementById("data");
+  container.innerHTML="";
+  snapshot.forEach(item => {
+    const e=item.data();
+    const card=document.createElement("div");
+    card.className="emergency-card";
+    const fields=[
+      ["Name",e.name],["Location",e.location],["Status",e.status],
+      ["Latitude",e.latitude],["Longitude",e.longitude],["Time",e.time]
+    ];
+    for(const [label,value] of fields){
+      const p=document.createElement("p");
+      const b=document.createElement("b"); b.textContent=label+": ";
+      p.append(b,document.createTextNode(value ?? "N/A")); card.appendChild(p);
+    }
+    container.appendChild(card);
+  });
+}, error => console.error("Emergency listener:",error));
+</script>
+
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            padding:20px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+        }
+
+        th,td{
+            border:1px solid #ddd;
+            padding:10px;
+            text-align:left;
+        }
+
+        th{
+            background:#007bff;
+            color:white;
+        }
+    </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>#touristMap{height:430px;width:100%;margin:18px 0;border-radius:10px}</style>
+</head>
+
+<body>
+
+<div id="sosPopup"
+style="
+display:none;
+position:fixed;
+top:20px;
+right:20px;
+background:red;
+color:white;
+padding:20px;
+border-radius:10px;
+font-size:20px;
+z-index:9999;">
+🚨 NEW SOS ALERT!
+</div>
+
+<h1>Admin Dashboard</h1>
+<div style="display:flex;gap:20px;margin:20px 0;">
+
+  <div style="background:#28a745;color:white;padding:20px;border-radius:10px;">
+    <h3 id="totalTourists">0</h3>
+    <p>Total Tourists</p>
+  </div>
+
+  <div style="background:#dc3545;color:white;padding:20px;border-radius:10px;">
+    <h3 id="totalAlerts">0</h3>
+    <p>SOS Alerts</p>
+  </div>
+
+</div>
+<div style="background:#17a2b8;color:white;padding:20px;border-radius:10px;">
+    <h4>🟢 Safe Users</h4>
+<p id="safeUsers">0</p>
+<small>Tourists Safe</small>
+</div>
+
+<div style="background:#ff9800;color:white;padding:20px;border-radius:10px;">
+   <h4>🔴 Danger Users</h4>
+<p id="dangerUsers">0</p>
+<small>Tourists At Risk</small>
+</div>
+<h2>Tourist Live Location</h2>
+<div id="touristMap"></div>
+<p id="mapStatus">Waiting for tourist GPS updates...</p>
+<h2>User Safety Analytics</h2>
+<center>
+<h3>📊 User Safety Analytics</h3>
+
+<div style="width:120px;height:120px;">
+    <canvas id="safetyChart"></canvas>
+</div>
+
+</center>
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>location</th>
+            <th>safetyScore</th>
+        </tr>
+    </thead>
+
+    <tbody id="touristTable">
+    </tbody>
+</table>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDKWHxCxNXjVS5wMk82zzBglOzKkDrNLIM",
+  authDomain: "tourist-safety-system-6b092.firebaseapp.com",
+  projectId: "tourist-safety-system-6b092",
+  storageBucket: "tourist-safety-system-6b092.firebasestorage.app",
+  messagingSenderId: "198026287188",
+  appId: "1:198026287188:web:f7279ae7f8f8ccc92e75c1"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const map = L.map("touristMap").setView([11.6643, 78.1460], 7);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: "&copy; OpenStreetMap contributors",
+  maxZoom: 19
+}).addTo(map);
+const markers = new Map();
+
+onSnapshot(collection(db, "tourist"), (snapshot) => {
+  document.getElementById("totalTourists").textContent = snapshot.size;
+  const table = document.getElementById("touristTable");
+  table.innerHTML = "";
+  let safe = 0, danger = 0, bounds = [];
+
+  snapshot.forEach((item) => {
+    const t = item.data();
+    const score = Number(t.safetyScore ?? t.safetyscore ?? 0);
+    if (score >= 80) safe++; else danger++;
+    const lat = Number(t.latitude), lon = Number(t.longitude);
+
+    const row = table.insertRow();
+    row.insertCell().textContent = t.name || t.email || "Tourist";
+    row.insertCell().textContent = t.location || "Unknown";
+    row.insertCell().textContent = t.safetyScore ?? t.safetyscore ?? "N/A";
+
+    if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      bounds.push([lat, lon]);
+      const popup = `${t.name || t.email || "Tourist"}<br>Lat: ${lat.toFixed(5)}<br>Lng: ${lon.toFixed(5)}`;
+      if (markers.has(item.id)) {
+        markers.get(item.id).setLatLng([lat, lon]).setPopupContent(popup);
+      } else {
+        markers.set(item.id, L.marker([lat, lon]).addTo(map).bindPopup(popup));
+      }
+    }
+  });
+  document.getElementById("safeUsers").textContent = safe;
+  document.getElementById("dangerUsers").textContent = danger;
+  document.getElementById("mapStatus").textContent = bounds.length
+    ? `Showing ${bounds.length} tourist GPS location(s). Updates arrive automatically.`
+    : "No GPS coordinates yet. Sign in on the Tourist page and allow location access.";
+  if (bounds.length) map.fitBounds(bounds, {padding:[25,25], maxZoom:15});
+  for (const id of [...markers.keys()]) {
+    if (!snapshot.docs.some(d => d.id === id)) { map.removeLayer(markers.get(id)); markers.delete(id); }
+  }
+}, error => {
+  console.error(error);
+  document.getElementById("mapStatus").textContent = "Firestore error: " + error.message;
+});
+
+onSnapshot(collection(db, "emergency"), snapshot => {
+  document.getElementById("totalAlerts").textContent = snapshot.size;
+  if (snapshot.docChanges().some(change => change.type === "added")) {
+    const popup = document.getElementById("sosPopup");
+    popup.style.display = "block";
+    setTimeout(() => popup.style.display = "none", 5000);
+  }
+}, error => console.error("Emergency listener:", error));
+
+let chart;
+onSnapshot(collection(db, "tourist"), snapshot => {
+  let safe = 0, danger = 0;
+  snapshot.forEach(d => Number(d.data().safetyScore ?? d.data().safetyscore ?? 0) >= 80 ? safe++ : danger++);
+  const canvas = document.getElementById("safetyChart");
+  if (window.Chart && canvas) {
+    if (chart) { chart.data.datasets[0].data = [safe,danger]; chart.update(); }
+    else chart = new Chart(canvas, {type:"pie", data:{labels:["Safe Users","Danger Users"],datasets:[{data:[safe,danger]}]}, options:{responsive:true,maintainAspectRatio:false}});
+  }
+}, error => console.error("Chart listener:", error));
+</script>
+</body>
+</html>

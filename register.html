@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tourist Registration</title>
+
+    <style>
+        body{
+            font-family:Arial,sans-serif;
+            background:#f2f2f2;
+        }
+
+        .container{
+            width:350px;
+            margin:80px auto;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 0 10px gray;
+        }
+
+        h2{
+            text-align:center;
+        }
+
+        input{
+            width:100%;
+            padding:10px;
+            margin-top:10px;
+            box-sizing:border-box;
+        }
+
+        button{
+            width:100%;
+            padding:10px;
+            margin-top:15px;
+            background:#28a745;
+            color:white;
+            border:none;
+            cursor:pointer;
+        }
+
+        button:hover{
+            background:green;
+        }
+
+        p{
+            text-align:center;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Tourist Registration</h2>
+
+<input type="text" id="name" placeholder="Enter Name">
+
+<input type="email" id="email" placeholder="Enter Email">
+
+<input type="text" id="mobile" placeholder="Enter Mobile Number">
+
+<input type="password" id="password" placeholder="Enter Password">
+
+<input type="password" id="confirm" placeholder="Confirm Password">
+
+<button onclick="register()">Register</button>
+
+<p id="msg"></p>
+
+<p>
+Already have an account?
+<a href="login.html">Login</a>
+</p>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+
+import {
+getAuth,
+createUserWithEmailAndPassword
+}
+from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+
+import {
+getFirestore,
+doc,
+setDoc
+}
+from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDKWHxCxNXjVS5wMk82zzBglOzKkDrNLIM",
+  authDomain: "tourist-safety-system-6b092.firebaseapp.com",
+  projectId: "tourist-safety-system-6b092",
+  storageBucket: "tourist-safety-system-6b092.firebasestorage.app",
+  messagingSenderId: "198026287188",
+  appId: "1:198026287188:web:f7279ae7f8f8ccc92e75c1"
+};
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getFirestore(app);
+
+window.register = async function(){
+
+const name=document.getElementById("name").value;
+
+const email=document.getElementById("email").value;
+
+const mobile=document.getElementById("mobile").value;
+
+const password=document.getElementById("password").value;
+
+const confirm=document.getElementById("confirm").value;
+
+if(name==""||email==""||mobile==""||password==""||confirm==""){
+document.getElementById("msg").innerHTML="Fill all fields";
+return;
+}
+if(mobile.length != 10){
+    document.getElementById("msg").innerHTML = "Enter a valid 10-digit mobile number";
+    return;
+}
+if(password!==confirm){
+document.getElementById("msg").innerHTML="Passwords do not match";
+return;
+}
+if(password.length < 6){
+    document.getElementById("msg").innerHTML = "Password must be at least 6 characters";
+    return;
+}
+
+try{
+
+const userCredential=
+await createUserWithEmailAndPassword(auth,email,password);
+
+await setDoc(doc(db,"users",userCredential.user.uid),{
+
+name:name,
+
+email:email,
+
+mobile:mobile,
+
+role:"tourist"
+
+});
+
+alert("✅ Registration Successful");
+
+window.location="login.html";
+
+}
+
+catch(error){
+
+document.getElementById("msg").innerHTML=error.message;
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

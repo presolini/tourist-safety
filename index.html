@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Smart Tourist Safety Monitoring & Incident Response System</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<style>
+.dashboard-card i{
+    margin-right:8px;
+    font-size:20px;
+}
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+scroll-behavior:smooth;
+}
+
+body{
+background:#f5f7fb;
+overflow-x:hidden;
+}
+
+/* NAVBAR */
+
+.navbar{
+background:rgba(0,0,0,0.75);
+backdrop-filter:blur(10px);
+}
+
+.navbar-brand{
+font-size:28px;
+font-weight:bold;
+color:white !important;
+}
+
+/* HERO */
+
+.hero{
+height:100vh;
+background:url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80');
+background-size:cover;
+background-position:center;
+position:relative;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.hero::before{
+content:'';
+position:absolute;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.55);
+}
+
+.hero-content{
+position:relative;
+z-index:2;
+text-align:center;
+color:white;
+}
+
+.hero-content h1{
+font-size:60px;
+font-weight:bold;
+}
+
+.hero-content p{
+font-size:22px;
+margin-top:20px;
+}
+
+/* GLASS LOGIN */
+.glass-card{
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+
+    border: 1px solid rgba(255,255,255,0.3);
+
+    border-radius: 20px;
+
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+
+    padding: 30px;
+
+    transition: 0.4s;
+}
+
+.glass-card:hover{
+    transform: translateY(-8px);
+    cursor:pointer;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+}
+
+.section-title{
+font-size:40px;
+font-weight:bold;
+text-align:center;
+margin-bottom:40px;
+text-align:center;
+font-size:42px;
+font-weight:700;
+margin-bottom:50px;
+color:#222;
+letter-spacing:1px;
+color:white;
+font-size:40px;
+font-weight:700;
+text-shadow:2px 2px 10px rgba(0,0,0,0.5);
+}
+.authority-section .section-title{
+    font-size:42px;
+    font-weight:800;
+    margin-bottom:40px;
+}
+
+
+.login-section{
+    background:#ffffff;
+    padding:100px 0;
+}
+    
+
+.form-control{
+height:50px;
+}
+
+.btn-custom{
+height:50px;
+font-weight:bold;
+}
+
+/* AUTHORITY */
+
+.authority-section{
+    background:linear-gradient(135deg,#0f172a,#1e3a8a);
+    padding:100px 0;
+    color:white;
+}
+
+.role-card{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(10px);
+    padding:40px 25px;
+    border-radius:20px;
+    text-align:center;
+    border:1px solid rgba(255,255,255,0.2);
+    transition:0.4s;
+}
+.role-card h4{
+    color:white;
+    font-weight:700;
+    margin-top:15px;
+}
+
+.role-card p{
+    color:#d1d5db;
+}
+
+.role-card:hover{
+    transform:translateY(-10px);
+    box-shadow:0 15px 35px rgba(0,0,0,0.3);
+}
+
+/* DASHBOARD */
+
+.dashboard-section{
+padding:100px 0;
+}
+
+.dashboard-card{
+border:none;
+border-radius:20px;
+padding:25px;
+color:white;
+transition: all 0.4s ease;
+cursor: pointer;
+}
+
+.dashboard-card:hover{
+    transform: translateY(-10px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+}
+
+
+.card1{
+background:linear-gradient(45deg,#00c6ff,#0072ff);
+}
+
+.card2{
+background:linear-gradient(45deg,#ff416c,#ff4b2b);
+}
+
+.card3{
+background:linear-gradient(45deg,#11998e,#38ef7d);
+}
+
+.card4{
+background:linear-gradient(45deg,#7b4397,#dc2430);
+}
+
+.card5{
+background:linear-gradient(45deg,#fc4a1a,#f7b733);
+}
+
+.card6{
+background:linear-gradient(45deg,#36d1dc,#5b86e5);
+}
+
+/* FOOTER */
+
+footer{
+background:#111;
+color:white;
+text-align:center;
+padding:30px;
+}
+/* MAP */
+
+#map { height: 420px; width: 100%; border-radius: 12px; }
+
+.map-section{
+padding:100px 0;
+background:#f8f9fa;
+}
+
+.ai-section{
+padding:100px 0;
+background:#eef7ff;
+}
+
+.ai-card{
+background:white;
+padding:25px;
+border-radius:20px;
+box-shadow:0 5px 20px rgba(0,0,0,.1);
+transition:.4s;
+height:100%;
+}
+
+.ai-card:hover{
+transform:translateY(-10px);
+}
+
+.alert-box{
+padding:20px;
+border-radius:15px;
+color:white;
+margin-bottom:15px;
+}
+
+.alert-safe{
+background:#28a745;
+}
+
+.alert-warning{
+background:#ffc107;
+color:black;
+}
+
+.alert-danger{
+background:#dc3545;
+}
+
+.service-card{
+background:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 5px 20px rgba(0,0,0,.1);
+margin-bottom:20px;
+}#map{
+    height:500px;
+    width:100%;
+    border-radius:20px;
+    margin-top:20px;
+}
+.hero-section{
+    background: linear-gradient(135deg,#0d6efd,#6610f2);
+    color:white;
+    padding:80px 20px;
+    text-align:center;
+}
+
+.hero-section h1{
+    font-size:42px;
+    font-weight:bold;
+    margin-bottom:15px;
+}
+
+.hero-section p{
+    font-size:18px;
+}
+</style>
+</head>
+
+<body>
+    <section class="hero-section">
+    <div class="container text-center">
+        <h1>Smart Tourist Safety Monitoring & Incident Response System</h1>
+        <p>Real-time Tourist Tracking, Risk Prediction & Emergency Response</p>
+    </div>
+</section>
+
+<!-- NAVBAR -->
+
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+
+<div class="container">
+
+<a class="navbar-brand" href="#">
+<i class="fas fa-shield-alt"></i>
+Tourist Safety
+</a>
+
+<button class="navbar-toggler"
+data-bs-toggle="collapse"
+data-bs-target="#menu">
+
+<span class="navbar-toggler-icon"></span>
+
+</button>
+
+<div class="collapse navbar-collapse" id="menu">
+
+<ul class="navbar-nav ms-auto">
+
+<li class="nav-item">
+<a class="nav-link" href="#home">Home</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="#tourist">Tourist Login</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="#authority">Authority Login</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="#dashboard">Dashboard</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="#contact">Contact</a>
+</li>
+
+</ul>
+
+</div>
+
+</div>
+
+</nav>
+
+<!-- HOME -->
+
+<section class="hero" id="home">
+
+<div class="hero-content">
+
+<h1>
+Smart Tourist Safety Monitoring
+</h1>
+
+<p>
+AI Powered Safety Monitoring &
+Incident Response System
+</p>
+
+<a href="#tourist"
+class="btn btn-primary btn-lg mt-4">
+Get Started
+</a>
+
+</div>
+
+</section>
+
+<!-- TOURIST LOGIN -->
+
+<section class="login-section"
+id="tourist">
+
+<div class="container">
+
+
+<h2 class="section-title">
+👤 Tourist Login Portal
+</h2>
+
+<div class="row justify-content-center">
+
+<div class="col-md-6">
+
+<div class="glass-card text-dark">
+
+<h3 class="text-center mb-4">
+👤 Tourist Login
+</h3>
+
+<form id="touristForm">
+
+<input type="text"
+id="name"
+class="form-control mb-3"
+placeholder="Full Name">
+
+<input type="email"
+id="email"
+class="form-control mb-3"
+placeholder="Email Address">
+
+<input type="text"
+id="mobile"
+class="form-control mb-3"
+placeholder="Mobile Number">
+
+<input type="password"
+id="password"
+class="form-control mb-3"
+placeholder="Password">
+
+<button type="submit"
+        class="btn btn-primary w-100 btn-custom">
+        Login
+    </button>
+
+    <button type="button"
+        class="btn btn-success w-100 mt-2 btn-custom"
+        onclick="window.location.href='register.html'">
+        Register
+</button>
+
+</form>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- AUTHORITY LOGIN -->
+
+<section
+class="authority-section"
+id="authority">
+
+<div class="container">
+
+<h2 class="section-title">
+🛡️ Authority Control Center
+</h2>
+
+<div class="row g-4">
+
+<div class="role-card" onclick="openAdmin()">
+
+<div class="role-card">
+
+<h2>
+<i class="fas fa-user-shield"></i>
+</h2>
+
+<h4><a href="admin.html">Admin</a></h4>
+
+<p>Full Access Control</p>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="role-card" onclick="openPolice()">
+
+<h2>
+<i class="fas fa-user-police"></i>
+</h2>
+
+<h4><a href="police.html">Police</a></h4>
+
+<p>Incident Monitoring</p>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="role-card" onclick="openEmergency()">
+
+<h2>
+<i class="fas fa-ambulance"></i>
+</h2>
+
+<h4><a href="emergency.html">Emergency Team</a></h4>
+
+<p>Rescue Coordination</p>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- DASHBOARD -->
+
+<section
+class="dashboard-section"
+id="dashboard">
+
+<div class="container">
+
+<h2 class="section-title">
+📊 Real-Time Safety Dashboard
+</h2>
+
+<div class="row g-4 justify-content-center">
+
+<div class="col-md-4">
+<div class="dashboard-card card1">
+<h5><i class="fas fa-map-marker-alt"></i> Live Location</h5>
+<p>Current GPS Tracking</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="dashboard-card card2">
+<h5><i class="fas fa-shield-alt"></i> Safety Score</h5>
+<p id="safetyScore">Loading...</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="dashboard-card card3">
+<h4><i class="fas fa-ambulance"></i> Emergency Services</h4>
+<p id="emergencyServices">Loading...</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="dashboard-card card4">
+<h4><i class="fas fa-cloud-sun"></i> Weather Alerts</h4>
+<p id="weatherAlert">Loading...</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="dashboard-card card5">
+<h4><i class="fas fa-route"></i> Travel History</h4>
+<p id="travelHistory">Loading...</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="dashboard-card card6">
+<h4><i class="fas fa-robot"></i> AI Risk Prediction</h4>
+<p id="riskPrediction">Loading...</p>
+</div>
+</div>
+</div>
+<div class="text-center mt-4">
+    <button id="sosBtn" class="btn btn-danger btn-lg">
+        🚨 SOS Emergency
+    </button>
+</div>
+</div>
+
+</div>
+
+</section>
+<section class="container my-5">
+    <h2 class="text-center mb-4">Live Location Tracking</h2>
+
+    <div id="map"></div>
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="service-card">
+                <h5>Latitude</h5>
+                <p id="lat">11.1271</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="service-card">
+                <h5>Longitude</h5>
+                <p id="lon">78.6569</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="service-card">
+                <h5>Geo Fence Status</h5>
+                <p id="geoFenceStatus" class="text-success">Checking...</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer id="contact">
+
+<h4>
+Smart Tourist Safety Monitoring &
+Incident Response System
+</h4>
+
+<p>
+© 2026 All Rights Reserved
+
+
+</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+import {
+  getFirestore, collection, addDoc, getDocs, doc, setDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDKWHxCxNXjVS5wMk82zzBglOzKkDrNLIM",
+  authDomain: "tourist-safety-system-6b092.firebaseapp.com",
+  projectId: "tourist-safety-system-6b092",
+  storageBucket: "tourist-safety-system-6b092.firebasestorage.app",
+  messagingSenderId: "198026287188",
+  appId: "1:198026287188:web:f7279ae7f8f8ccc92e75c1",
+  measurementId: "G-2EQMXFKY30"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// Login form: keep the current page and its existing layout.
+const touristForm = document.getElementById("touristForm");
+if (touristForm) {
+  touristForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      alert("✅ Login Successful. Live GPS tracking is starting.");
+    } catch (error) {
+      console.error("Login error:", error);
+      alert("❌ Login failed: " + error.message);
+    }
+  });
+}
+
+// Live GPS: one watch per signed-in tourist; latest position stored at tourist/{uid}.
+let liveMap = null;
+let liveMarker = null;
+let gpsWatchId = null;
+
+function startLiveGPS(user) {
+  if (!navigator.geolocation) {
+    console.error("Geolocation is not supported by this browser.");
+    return;
+  }
+  if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+
+  gpsWatchId = navigator.geolocation.watchPosition(async (position) => {
+    const latitude = position.coords.latitude;
+    const longitude = position.coords.longitude;
+
+    const latEl = document.getElementById("lat");
+    const lonEl = document.getElementById("lon");
+    if (latEl) latEl.textContent = latitude.toFixed(6);
+    if (lonEl) lonEl.textContent = longitude.toFixed(6);
+
+    const mapElement = document.getElementById("map");
+    if (window.L && mapElement) {
+      if (!liveMap) {
+        liveMap = L.map(mapElement).setView([latitude, longitude], 16);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: "&copy; OpenStreetMap contributors",
+  maxZoom: 19
+}).addTo(liveMap);
+        liveMarker = L.marker([latitude, longitude]).addTo(liveMap)
+          .bindPopup("Your current GPS location").openPopup();
+      } else {
+        liveMarker.setLatLng([latitude, longitude]);
+        liveMap.setView([latitude, longitude], 16);
+      }
+    }
+
+    try {
+      await setDoc(doc(db, "tourist", user.uid), {
+        uid: user.uid,
+        name: document.getElementById("name")?.value.trim() || user.displayName || user.email || "Tourist",
+        email: user.email || "",
+        location: "Live GPS",
+        latitude,
+        longitude,
+        accuracy: position.coords.accuracy,
+        safetyScore: 100,
+        timestamp: serverTimestamp()
+      }, { merge: true });
+      console.log("Live GPS saved to Firestore", latitude, longitude);
+    } catch (error) {
+      console.error("Firebase GPS save failed:", error);
+    }
+  }, (error) => {
+    console.error("GPS error:", error.code, error.message);
+    alert("GPS error: " + error.message + ". Check browser Location permission and use localhost/HTTPS.");
+  }, {
+    enableHighAccuracy: true,
+    maximumAge: 5000,
+    timeout: 20000
+  });
+}
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    console.log("Signed in tourist:", user.uid);
+    startLiveGPS(user);
+  } else if (gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+  }
+});
+
+// SOS: preserves Firestore emergency record and the existing Node API call.
+async function sendEmergencyAlert() {
+  if (!navigator.geolocation) {
+    alert("GPS is not supported by this browser.");
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(async (position) => {
+    const name = document.getElementById("name")?.value.trim() || auth.currentUser?.email || "Tourist";
+    const latitude = position.coords.latitude;
+    const longitude = position.coords.longitude;
+    const time = new Date().toLocaleString();
+    try {
+      await addDoc(collection(db, "emergency"), {
+        name, location: "Current Location", latitude, longitude,
+        status: "EMERGENCY", time, assigned: "No"
+      });
+      const response = await fetch("/api/sos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, latitude, longitude, status: "EMERGENCY", time })
+      });
+      if (!response.ok) throw new Error("SOS server returned " + response.status);
+      alert("🚨 Emergency Alert Sent!");
+    } catch (error) {
+      console.error("SOS error:", error);
+      alert("Emergency alert failed: " + error.message);
+    }
+  }, (error) => {
+    alert("Cannot get GPS for SOS: " + error.message);
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+}
+const sosBtn = document.getElementById("sosBtn");
+if (sosBtn) sosBtn.addEventListener("click", sendEmergencyAlert);
+
+// Weather dashboard (existing feature).
+async function loadWeather() {
+  try {
+    const response = await fetch("https://api.open-meteo.com/v1/forecast?latitude=11.6643&longitude=78.1460&current_weather=true");
+    if (!response.ok) throw new Error("Weather service unavailable");
+    const data = await response.json();
+    const temp = data.current_weather.temperature;
+    const weatherEl = document.getElementById("weatherAlert");
+    if (weatherEl) {
+      weatherEl.textContent = temp >= 35 ? "🔥 High Temperature" :
+        temp >= 30 ? "☀️ Hot Weather" :
+        temp >= 25 ? "🌤 Normal Weather" : "❄ Cool Weather";
+    }
+    updateSafetyScore();
+  } catch (error) {
+    const weatherEl = document.getElementById("weatherAlert");
+    if (weatherEl) weatherEl.textContent = "Weather Error";
+    console.error(error);
+  }
+}
+loadWeather();
+
+async function loadTravelHistory() {
+  try {
+    const snapshot = await getDocs(collection(db, "tourist"));
+    const el = document.getElementById("travelHistory");
+    if (el) el.textContent = snapshot.size + " Tourist Records";
+  } catch (error) { console.error("Travel history:", error); }
+}
+loadTravelHistory();
+async function loadEmergencyServices() {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(async (position) => {
+    const { latitude: lat, longitude: lon } = position.coords;
+    const el = document.getElementById("emergencyServices");
+    
+    const query = `[out:json][timeout:25];(
+  nwr["amenity"="hospital"](around:10000,${lat},${lon});
+  nwr["amenity"="police"](around:10000,${lat},${lon});
+  nwr["amenity"="fire_station"](around:10000,${lat},${lon});
+);out tags center;`;
+
+    const servers = [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter",
+      "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+    ];
+
+    let data = null;
+    for (const url of servers) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        const response = await fetch(url, {
+          method: "POST",
+          body: "data=" + encodeURIComponent(query),
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        data = await response.json();
+        break;
+      } catch (err) {
+        console.warn("Overpass failed:", url, err.message);
+      }
+    }
+
+    if (!data) {
+      if (el) el.textContent = "Service Error (retry later)";
+      return;
+    }
+
+    let hospitals = 0, police = 0, fire = 0;
+    data.elements.forEach(place => {
+      if (place.tags?.amenity === "hospital") hospitals++;
+      if (place.tags?.amenity === "police") police++;
+      if (place.tags?.amenity === "fire_station") fire++;
+    });
+    if (el) el.innerHTML = `🏥 ${hospitals} Hospitals<br>👮 ${police} Police<br>🚒 ${fire} Fire Stations`;
+  }, error => console.warn("Nearby services GPS:", error.message));
+}
+loadEmergencyServices();
+
+function updateSafetyScore() {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition((position) => {
+    const lat = position.coords.latitude;
+    let score = "100 / 100";
+    if (lat > 11 && lat < 12) score = "95 / 100";
+    else if (lat > 10 && lat < 11) score = "80 / 100";
+    else score = "60 / 100";
+
+    const scoreEl = document.getElementById("safetyScore");
+    if (scoreEl) scoreEl.textContent = score;
+    const fenceEl = document.getElementById("geoFenceStatus");
+    if (fenceEl) fenceEl.textContent = score.includes("95") ? "🟢 SAFE ZONE" :
+      score.includes("80") ? "🟡 MEDIUM ZONE" : "🔴 DANGER ZONE";
+    updateRiskPrediction();
+  }, error => console.warn("Safety score GPS:", error.message));
+}
+
+function updateRiskPrediction() {
+  const score = document.getElementById("safetyScore")?.innerText || "";
+  const riskEl = document.getElementById("riskPrediction");
+  if (!riskEl) return;
+  riskEl.textContent = score.includes("60") ? "🔴 High Risk" :
+    score.includes("80") ? "🟡 Medium Risk" : "🟢 Low Risk";
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+</script>
+<script>
+function openAdmin() {
+    window.location.href = "admin.html";
+}
+
+function openPolice() {
+    window.location.href = "police.html";
+}
+
+function openEmergency() {
+    window.location.href = "emergency.html";
+}
+</script>
+
+</body>
+</html>

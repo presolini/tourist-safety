@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Emergency Dashboard</title>
+    <link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            padding:20px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+        }
+
+        th,td{
+            border:1px solid #ddd;
+            padding:10px;
+            text-align:left;
+        }
+
+        th{
+            background:red;
+            color:white;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Emergency Dashboard</h1>
+<div id="map" style="height:400px; width:100%; margin-bottom:20px;"></div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Latitude</th>
+            <th>Longitude</th>
+            <th>Status</th>
+            <th>Time</th>
+        </tr>
+    </thead>
+
+    <tbody id="emergencyTable">
+    </tbody>
+</table>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  onSnapshot
+}
+from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDKWHxCxNXjVS5wMk82zzBglOzKkDrNLIM",
+  authDomain: "tourist-safety-system-6b092.firebaseapp.com",
+  projectId: "tourist-safety-system-6b092",
+  storageBucket: "tourist-safety-system-6b092.firebasestorage.app",
+  messagingSenderId: "198026287188",
+  appId: "1:198026287188:web:f7279ae7f8f8ccc92e75c1"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+var map = L.map('map').setView([11.1271,78.6569],7);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+ attribution:'© OpenStreetMap'
+}).addTo(map);
+onSnapshot(collection(db, "emergency"), (snapshot) => {
+
+  document.getElementById("emergencyTable").innerHTML = "";
+
+  snapshot.forEach((doc) => {
+    if(doc.data().latitude && doc.data().longitude){
+
+  L.marker([
+    doc.data().latitude,
+    doc.data().longitude
+  ])
+  .addTo(map)
+  .bindPopup(doc.data().name);
+
+}
+
+    document.getElementById("emergencyTable").innerHTML += `
+      <tr>
+        <td>${doc.data().name}</td>
+        <td>${doc.data().location}</td>
+        <td>${doc.data().latitude}</td>
+        <td>${doc.data().longitude}</td>
+        <td>${doc.data().status}</td>
+        <td>${doc.data().time}</td>
+      </tr>
+    `;
+
+  });
+
+});
+</script>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</body>
+</html>
